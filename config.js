@@ -78,9 +78,9 @@ window.CONFIG = {
   // mostrarTexto: true mostra “Voltar”; false deixa apenas a área clicável.
   // A posição pode ser alterada no editor ?editor=1.
   botoesVoltar: {
-    presentes: { mostrarTexto:true, posicao: {"left":3.0865752296325866,"top":2.8809066679239024,"width":22.658137604832266,"height":5.4246238221299325} },
-    dresscode: { mostrarTexto:true, posicao: {"left":43.57220447284345,"top":86.07997769477629,"width":13.04792020267572,"height":6.230146081392908} },
-    manual: { mostrarTexto:true, posicao: {"left":3.7,"top":3.801495931970033,"width":20,"height":6} },
+    presentes: { mostrarTexto:true, posicao: {"left":30.690409095447283,"top":90.91313045553281,"width":38.811495357428115,"height":5.6547699035228405} },
+    dresscode: { mostrarTexto:true, posicao: {"left":28.64569626098243,"top":90.33775043662699,"width":42.08307333266774,"height":6.115073040696454} },
+    manual: { mostrarTexto:true, posicao: {"left":27.62333204373003,"top":90.91312222474194,"width":45.15016598442492,"height":5.309552976311037} },
   },
 
   // ----- POSIÇÃO DOS BOTÕES NA TELA PRINCIPAL ----------------------------
