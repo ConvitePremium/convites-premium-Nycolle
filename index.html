@@ -95,6 +95,9 @@
   box-shadow:0 12px 34px #0006;
   font-size:13px;
 }
+    .editor-drag-handle{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:move;touch-action:none;user-select:none;padding:2px 2px 8px;border-bottom:1px solid rgba(213,168,183,.65)}
+    .editor-drag-handle button{cursor:pointer;flex:0 0 auto;padding:6px 9px!important;font-size:12px}
+    .editor-panel.dragging{opacity:.96;box-shadow:0 16px 42px #0008}
     body.editor-on .editor-panel{display:block}.editor-panel b{font-size:14px}.editor-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.editor-panel button,.editor-panel select,.editor-panel input{border:1px solid #d5a8b7;border-radius:10px;padding:8px;background:#fff;color:#4b2634;font-weight:700}.editor-panel input{width:74px}.editor-panel textarea{width:100%;height:78px;margin-top:8px;border:1px solid #d5a8b7;border-radius:10px;padding:8px;font-size:12px}.editor-mini{opacity:.75;font-size:12px;margin-top:6px}.edit-open{display:none;position:fixed;right:12px;bottom:12px;z-index:45;border:0;border-radius:999px;padding:10px 13px;background:rgba(255,255,255,.88);color:#6b3a21;font-weight:800;box-shadow:0 4px 16px #0004}body.can-edit .edit-open{display:block}body.editor-on .edit-open{display:none}
   </style>
 </head>
@@ -165,8 +168,11 @@
 
   <button class="edit-open" id="editOpen" type="button">Editar áreas</button>
   <div class="editor-panel" id="editorPanel">
-    <b>Editor de áreas de clique</b>
-    <div class="editor-mini">Arraste a área no convite. Puxe a bolinha no canto para aumentar/diminuir. Use <b>?editor=1</b> no link para abrir este editor.</div>
+    <div class="editor-drag-handle" id="editorDragHandle">
+      <b>Editor de áreas de clique</b>
+      <button id="centerEditor" type="button" title="Centralizar painel">Centralizar</button>
+    </div>
+    <div class="editor-mini">Arraste o painel pela barra acima. Arraste a área no convite e puxe a bolinha no canto para aumentar/diminuir. Use <b>?editor=1</b> no link para abrir este editor.</div>
     <div class="editor-row">
       <select id="areaSelect"><option value="confirm">WhatsApp</option><option value="map">Localização</option><option value="gift">Presentes</option><option value="dress">Dress Code</option><option value="manual">Manual do Convidado</option><option value="countdown">Contagem (botão)</option><option value="counter">Contador (na tela)</option></select>
       <label>L <input id="inpL" type="number" step="0.1"></label>
@@ -643,6 +649,64 @@
         if(key === "backManual") return "manualScreen";
         return "mainScreen";
       }
+      const editorPanel = $("editorPanel");
+      const editorDragHandle = $("editorDragHandle");
+      const centerEditorBtn = $("centerEditor");
+      let editorDragState = null;
+
+      function clampEditorPanel(left, top){
+        const rect = editorPanel.getBoundingClientRect();
+        const maxLeft = Math.max(0, window.innerWidth - rect.width);
+        const maxTop = Math.max(0, window.innerHeight - rect.height);
+        return { left: Math.max(0, Math.min(maxLeft, left)), top: Math.max(0, Math.min(maxTop, top)) };
+      }
+
+      function setEditorPanelPosition(left, top){
+        const pos = clampEditorPanel(left, top);
+        editorPanel.style.left = pos.left + "px";
+        editorPanel.style.top = pos.top + "px";
+        editorPanel.style.right = "auto";
+        editorPanel.style.bottom = "auto";
+        editorPanel.style.margin = "0";
+      }
+
+      function centerEditorPanel(){
+        editorPanel.style.left = "12px";
+        editorPanel.style.right = "12px";
+        editorPanel.style.top = "12px";
+        editorPanel.style.bottom = "auto";
+        editorPanel.style.margin = "auto";
+      }
+
+      editorDragHandle?.addEventListener("pointerdown", (e)=>{
+        if(e.target.closest("button")) return;
+        e.preventDefault();
+        const rect = editorPanel.getBoundingClientRect();
+        editorDragState = { pointerId:e.pointerId, startX:e.clientX, startY:e.clientY, left:rect.left, top:rect.top };
+        editorPanel.classList.add("dragging");
+        editorDragHandle.setPointerCapture(e.pointerId);
+      });
+
+      editorDragHandle?.addEventListener("pointermove", (e)=>{
+        if(!editorDragState || e.pointerId !== editorDragState.pointerId) return;
+        setEditorPanelPosition(editorDragState.left + (e.clientX-editorDragState.startX), editorDragState.top + (e.clientY-editorDragState.startY));
+      });
+
+      function stopEditorDrag(e){
+        if(!editorDragState || (e && e.pointerId !== editorDragState.pointerId)) return;
+        editorDragState = null;
+        editorPanel.classList.remove("dragging");
+      }
+      editorDragHandle?.addEventListener("pointerup", stopEditorDrag);
+      editorDragHandle?.addEventListener("pointercancel", stopEditorDrag);
+      centerEditorBtn?.addEventListener("click", centerEditorPanel);
+      window.addEventListener("resize", ()=>{
+        if(editorPanel.style.right === "auto"){
+          const rect = editorPanel.getBoundingClientRect();
+          setEditorPanelPosition(rect.left, rect.top);
+        }
+      });
+
       function openEditor(){ show(editorScreenFor(selected)); document.body.classList.add("editor-on","can-edit"); selectArea(selected); }
       function closeEditor(){ document.body.classList.remove("editor-on"); }
       $("editOpen").addEventListener("click", openEditor);
